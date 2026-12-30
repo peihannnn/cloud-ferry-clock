@@ -4,18 +4,19 @@
   import { NAMES } from './lib/sights.js';
   const load = (k, d) => { try { return localStorage.getItem('cloud-ferry-' + k) ?? d; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem('cloud-ferry-' + k, v); } catch { /* private window */ } };
   let back, front, head, scene, error = $state(''), ready = $state(false), now = $state(new Date()), other = $state(null), awake = $state(true), mist = $state(false), full = $state(false);
-  let zh = $state(load('lang', navigator.language.startsWith('zh') ? 'zh' : 'en') === 'zh'), h12 = $state(load('h12', '0') === '1');
+  let zh = $state(load('lang', navigator.language.startsWith('zh') ? 'zh' : 'en') === 'zh'), h12 = $state(load('h12', '0') === '1'), crew = $state(load('crew', 'heron') === 'ram' ? 'ram' : 'heron');
   const shown = $derived.by(() => { if (other === null) return now; const d = new Date(now); d.setHours(0, Math.min(1439, Math.round(other)), 0, 0); return d; });
   const hh = $derived(h12 ? String(shown.getHours() % 12 || 12) : String(shown.getHours()).padStart(2, '0')), mm = $derived(String(shown.getMinutes()).padStart(2, '0')), half = $derived(h12 ? (shown.getHours() < 12 ? (zh ? '上午' : 'AM') : zh ? '下午' : 'PM') : '');
   const date = $derived(shown.toLocaleDateString(zh ? 'zh-CN' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' })), place = $derived(NAMES[shown.getHours() % 12][zh ? 1 : 0]);
-  $effect(() => { save('lang', zh ? 'zh' : 'en'); save('h12', h12 ? '1' : '0'); document.documentElement.lang = zh ? 'zh' : 'en'; });
+  $effect(() => { save('lang', zh ? 'zh' : 'en'); save('h12', h12 ? '1' : '0'); save('crew', crew); document.documentElement.lang = zh ? 'zh' : 'en'; });
+  const swap = () => { crew = crew === 'ram' ? 'heron' : 'ram'; scene?.board(crew); };
   let rest; const wake = () => { awake = true; clearTimeout(rest); rest = setTimeout(() => (awake = false), 4500); };
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
   onMount(() => {
     let since = 0, raf, last = performance.now(), dead = false; const still = matchMedia('(prefers-reduced-motion: reduce)').matches; wake();
     let lock = null; const onFull = async () => { full = !!document.fullscreenElement; try { if (full) lock = await navigator.wakeLock?.request('screen'); else await lock?.release(); } catch { /* the screen may sleep */ } }; back.addEventListener('webglcontextlost', () => setTimeout(() => location.reload(), 1500)); document.addEventListener('fullscreenchange', onFull);
     const loop = (n) => { if (dead) return; raf = requestAnimationFrame(loop); if (n - last < 30) return; const real = (n - last) / 1000; last = n; const d = new Date(); if (d.getSeconds() !== now.getSeconds() || d - now > 1000) { now = d; scene.words(head.getBoundingClientRect()); } scene.setTime(other === null ? d : shown); scene.tick(Math.min(real, 0.05), real); if (scene.here !== scene.place) { if (!ready) { if (scene.ready()) { scene.show(scene.place); ready = true; } } else { if (!mist) { mist = true; since = n; } if (scene.ready() && n - since > 880) scene.show(scene.place); } } else if (mist) mist = false; };
-    setTimeout(async () => { try { scene = await createScene({ back, front }, { still, onpainting: () => { ready = false; scene?.show(null); } }); window.__clock = { scene, set: (m) => (other = m) }; scene.setTime(new Date()); scene.words(head.getBoundingClientRect()); raf = requestAnimationFrame(loop); } catch (e) { error = e.message; ready = true; } }, 30);
+    setTimeout(async () => { try { scene = await createScene({ back, front }, { still, crew, onpainting: () => { ready = false; scene?.show(null); } }); window.__clock = { scene, set: (m) => (other = m) }; scene.setTime(new Date()); scene.words(head.getBoundingClientRect()); raf = requestAnimationFrame(loop); } catch (e) { error = e.message; ready = true; } }, 30);
     return () => { dead = true; cancelAnimationFrame(raf); clearTimeout(rest); document.removeEventListener('fullscreenchange', onFull); scene?.dispose(); };
   });
 </script>
@@ -29,6 +30,7 @@
     <p>{date}</p><p class="place">{place}</p>
   </header>
   <nav>
+    <button onclick={swap} aria-label={zh ? '换一组旅伴' : 'Change the travelers'}>{crew === 'ram' ? (zh ? '苍鹭和水獭' : 'Heron & otter') : zh ? '公羊和小熊猫' : 'Ram & red panda'}</button>
     <button onclick={() => (h12 = !h12)}>{h12 ? (zh ? '24 小时制' : '24-hour') : zh ? '12 小时制' : '12-hour'}</button>
     <button onclick={() => (zh = !zh)}>{zh ? 'English' : '中文'}</button>
     <button onclick={toggleFull}>{full ? (zh ? '退出全屏' : 'Exit full screen') : zh ? '全屏' : 'Full screen'}</button>
@@ -56,5 +58,5 @@
   input { width: 100%; height: 32px; margin: 0; background: none; appearance: none; -webkit-appearance: none; cursor: grab; } input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: #ffffff99; } input::-moz-range-track { height: 3px; border-radius: 2px; background: #ffffff99; } input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9.5px; border-radius: 50%; background: #fff; box-shadow: 0 1px 8px #0a2c5a88; } input::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; }
   .mist { position: absolute; inset: 0; background: linear-gradient(#cfe3ea, #eef5f4 45%, #bfdbe2); opacity: 0; transition: opacity .85s; pointer-events: none; } .mist.on { opacity: 1; }
   .veil { position: absolute; inset: 0; display: grid; place-items: center; background: #0b3f6e; font: 400 22px Baskerville, 'Songti SC', serif; transition: opacity 1.2s, visibility 1.2s; } .veil.gone { opacity: 0; visibility: hidden; } .error { position: absolute; inset: 45% 0 auto; text-align: center; z-index: 2; }
-  @media (max-width: 600px) { nav { top: auto; bottom: 104px; left: 0; right: 0; justify-content: center; } header { top: 48px; } }
+  @media (max-width: 600px) { nav { top: auto; bottom: 104px; left: 0; right: 0; gap: 6px; justify-content: center; } nav button { padding: 0 11px; font-size: 13px; } header { top: 48px; } }
 </style>

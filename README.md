@@ -8,7 +8,7 @@ A painted sea that tells the real time.
 
 [![Demo of the clock: twelve places, the raft crossing, the change of the hour](public/preview.webp)](https://peihannnn.github.io/cloud-ferry-clock/demo.mp4)
 
-**[Watch it in full quality](https://peihannnn.github.io/cloud-ferry-clock/demo.mp4)** (52 seconds, 1080p, no sound)
+**[Watch it in full quality](https://peihannnn.github.io/cloud-ferry-clock/demo.mp4)** (61 seconds, 1080p, no sound)
 
 ## How to use it
 
@@ -22,17 +22,24 @@ To leave full screen, press <kbd>Esc</kbd>. To bring the buttons back, move the 
 
 ### The buttons
 
-![The clock with its five controls numbered](public/controls.jpg)
+![The clock with its six controls numbered](public/controls.jpg)
 
 | | Control | What it does |
 | :-: | --- | --- |
 | 1 | **Full screen** | Fills the screen and asks your device to stay awake |
 | 2 | **Slider** | Drag it to see any other hour of the day |
 | 3 | **Back to now** | Returns to the real time (it appears after you drag) |
-| 4 | **12-hour / 24-hour** | Changes how the time is written |
-| 5 | **中文 / English** | Changes the language |
+| 4 | **Ram & red panda / Heron & otter** | Changes who travels on the raft |
+| 5 | **12-hour / 24-hour** | Changes how the time is written |
+| 6 | **中文 / English** | Changes the language |
 
-The clock remembers your language and hour style.
+The clock remembers your travelers, language and hour style.
+
+### Choose who travels
+
+![Left: the heron, the otter and the little cloud. Right: the old ram, the red panda and the fish kite.](public/travelers.jpg)
+
+The clock starts with **the heron, the otter and the little cloud**. Press **Ram & red panda** to travel with **the old ram, the red panda and the fish kite** instead. Press the same button to change back.
 
 ### Without internet
 
@@ -50,7 +57,7 @@ The clock remembers your language and hour style.
 - **The sky is your sky.** Dawn, noon, sunset and stars follow the time on your device, and the moon has its real phase.
 - **Twelve places, one for each hour:** Moon Gate, Windbell Rock, Sleeping Whale, Lighthouse, Stilt Village, Sea Arch, Boulder Garden, Lantern Tree, Stone Pillars, Old Fishing Boats, Pagoda Island and Floating Island.
 - **The raft is the minute hand.** It crosses from left to right once an hour. On the hour, mist covers the sea and brings the next place.
-- **The travelers keep time too.** Nori the otter hops on the hour and sleeps from ten at night until six. Old Reed the heron never stops rowing.
+- **The travelers keep time too.** The otter (or the red panda) hops on the hour and sleeps from ten at night until six. The heron (or the old ram) never stops rowing.
 
 ## How it is made
 
